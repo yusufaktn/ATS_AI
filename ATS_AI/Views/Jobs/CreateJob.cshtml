@@ -1,0 +1,166 @@
+﻿@using ATS_AI.DTOs
+@model CreateJobDto
+@{
+    ViewData["Title"] = "Yeni İlan Oluştur";
+    Layout = "~/Views/Shared/_EmployerLayout.cshtml";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i> @TempData["Error"]
+    </div>
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Yeni İlan Oluştur</h2>
+        <p class="text-muted mb-0" style="font-size:0.85rem;">İş ilanı bilgilerini doldurun</p>
+    </div>
+    <a asp-action="Index" class="btn btn-light border px-3" style="border-radius:9px; font-size:0.875rem;">
+        <i class="bi bi-arrow-left me-1"></i>Geri
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <form asp-action="CreateJob" method="post">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold" style="font-size:0.85rem;">Pozisyon Başlığı <span class="text-danger">*</span></label>
+                        <input asp-for="Title" class="form-control" placeholder="Örn: Senior .NET Developer" required />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold" style="font-size:0.85rem;">Departman <span class="text-danger">*</span></label>
+                        <input asp-for="Department" class="form-control" placeholder="Örn: Yazılım" required />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="font-size:0.85rem;">İş Tanımı</label>
+                    <textarea asp-for="Description" class="form-control" rows="6"
+                              placeholder="Adayda aradığınız özellikler, sorumluluklar ve beklentileri detaylıca yazın..."></textarea>
+                    <div class="form-text">Bu metin AI analizi sırasında kullanılacaktır.</div>
+                </div>
+
+                <!-- Yetenek Seçici -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-semibold mb-0" style="font-size:0.85rem;">Gerekli Yetenekler</label>
+                        <button type="button" class="btn btn-sm btn-light border"
+                                style="font-size:0.8rem; border-radius:7px;"
+                                data-bs-toggle="modal" data-bs-target="#addSkillModal">
+                            <i class="bi bi-plus me-1"></i>Hızlı Ekle
+                        </button>
+                    </div>
+
+                    <div class="border rounded-3 p-2" style="background:#f8fafc;">
+                        <input type="text" id="skillFilter" class="form-control form-control-sm mb-2"
+                               placeholder="Yetenek ara..." />
+                        <div id="skillList" style="max-height:200px; overflow-y:auto; padding:2px 4px;">
+                            @{
+                                var skillList = ViewBag.Skills as List<ATS_AI.Models.Skill>;
+                            }
+                            @if (skillList != null && skillList.Any())
+                            {
+                                foreach (var skill in skillList)
+                                {
+                                    <div class="skill-item d-flex align-items-center gap-2 rounded px-2 py-1"
+                                         data-name="@skill.Name.ToLower()"
+                                         style="transition:background 0.1s; cursor:pointer;"
+                                         onmouseover="this.style.background='#eef2ff'"
+                                         onmouseout="this.style.background=''">
+                                        <input class="form-check-input mt-0" type="checkbox"
+                                               name="SelectedSkillIds" value="@skill.Id"
+                                               id="skill_@skill.Id" />
+                                        <label class="form-check-label w-100"
+                                               for="skill_@skill.Id"
+                                               style="cursor:pointer; font-size:0.875rem;">
+                                            @skill.Name
+                                        </label>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-muted small text-center py-3 mb-0">
+                                    Henüz yetenek eklenmemiş.
+                                    <a asp-controller="Skill" asp-action="Index">Eklemek için tıklayın</a>
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                    <a asp-action="Index" class="btn btn-light border px-4" style="border-radius:8px;">İptal</a>
+                    <button type="submit" class="btn btn-primary px-5" style="border-radius:8px;">
+                        <i class="bi bi-send me-2"></i>Yayınla
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sağ bilgi kartı -->
+    <div class="col-lg-4">
+        <div class="card p-4 mb-3" style="border-left:3px solid #6366f1;">
+            <h6 class="fw-bold mb-2" style="font-size:0.85rem;">İpuçları</h6>
+            <ul class="text-muted ps-3 mb-0" style="font-size:0.82rem; line-height:1.8;">
+                <li>Başlığı kısa ve net tutun</li>
+                <li>İş tanımını detaylı yazın</li>
+                <li>AI analizi için yeterli içerik ekleyin</li>
+                <li>İlgili yetenekleri seçmeyi unutmayın</li>
+            </ul>
+        </div>
+        <div class="card p-4" style="border-left:3px solid #10b981;">
+            <h6 class="fw-bold mb-2" style="font-size:0.85rem;">Yetenek Kütüphanesi</h6>
+            <p class="text-muted mb-3" style="font-size:0.82rem;">
+                Listede görmediğiniz yetenekleri ekleyin.
+            </p>
+            <a asp-controller="Skill" asp-action="Index" class="btn btn-sm btn-light border w-100" style="border-radius:8px; font-size:0.82rem;">
+                <i class="bi bi-tags me-1"></i>Yetenekleri Yönet
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı Yetenek Ekleme Modal -->
+<div class="modal fade" id="addSkillModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="modal-title fw-bold">Yeni Yetenek Ekle</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Skill" asp-action="Create" method="post">
+                <input type="hidden" name="returnUrl" value="@Url.Action("CreateJob", "Jobs")" />
+                <div class="modal-body">
+                    <label class="form-label fw-semibold" style="font-size:0.85rem;">Yetenek Adı <span class="text-danger">*</span></label>
+                    <input name="Name" class="form-control" placeholder="Örn: React, Python, Proje Yönetimi" required autofocus />
+                    <div class="form-text">Kaydettikten sonra otomatik olarak bu sayfaya döneceksiniz.</div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-plus-lg me-1"></i>Ekle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('skillFilter').addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('.skill-item').forEach(function (item) {
+            item.style.display = item.dataset.name.includes(q) ? '' : 'none';
+        });
+    });
+</script>
+}
+

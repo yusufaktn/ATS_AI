@@ -1,0 +1,129 @@
+﻿@model List<ATS_AI.Models.Application>
+@{
+    ViewData["Title"] = "Başvurular";
+    Layout = "~/Views/Shared/_EmployerLayout.cshtml";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Başvurular</h2>
+        <p class="text-muted mb-0" style="font-size:0.85rem;">
+            AI destekli analiz sonuçları &mdash; Toplam <strong>@Model.Count</strong> başvuru
+        </p>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card p-5 text-center">
+        <div style="width:72px; height:72px; background:#f1f5f9; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px;">
+            <i class="bi bi-people" style="font-size:1.8rem; color:#94a3b8;"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-2">Henüz Başvuru Yok</h5>
+        <p class="text-muted mb-4" style="font-size:0.875rem; max-width:360px; margin:0 auto 20px;">
+            Adaylar ilanlara başvurduğunda burada listelenecek ve AI tarafından otomatik değerlendirilecektir.
+        </p>
+        <div>
+            <a asp-controller="Jobs" asp-action="CreateJob" class="btn btn-primary px-4" style="border-radius:9px; font-size:0.875rem;">
+                <i class="bi bi-plus-lg me-2"></i>Yeni İlan Oluştur
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            var score = (int)item.AI_Score;
+            string scoreColor, scoreBg, scoreLabel;
+            if (score >= 70)      { scoreColor = "#065f46"; scoreBg = "#ecfdf5"; scoreLabel = "Yüksek Uyum"; }
+            else if (score >= 40) { scoreColor = "#92400e"; scoreBg = "#fffbeb"; scoreLabel = "Orta Uyum"; }
+            else                  { scoreColor = "#7f1d1d"; scoreBg = "#fef2f2"; scoreLabel = "Düşük Uyum"; }
+
+            // Skoru daire yüzdesi için hesapla (circumference = 2*pi*28 ≈ 176)
+            var dashOffset = (int)(176 - (score / 100.0 * 176));
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100 p-4">
+
+                    <!-- Üst: İlan + Şirket -->
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div style="flex:1; min-width:0; padding-right:12px;">
+                            <h6 class="fw-bold mb-1 text-truncate" style="color:#1e293b; font-size:0.95rem;">
+                                @item.Jobs?.Title
+                            </h6>
+                            <span class="text-muted" style="font-size:0.78rem;">
+                                <i class="bi bi-building me-1"></i>@item.Jobs?.Employer?.AppUser?.UserName
+                            </span>
+                            <br />
+                            <span style="font-size:0.75rem; background:#f1f5f9; color:#475569; padding:2px 9px; border-radius:20px; margin-top:5px; display:inline-block;">
+                                <i class="bi bi-diagram-3 me-1"></i>@item.Jobs?.Department
+                            </span>
+                        </div>
+
+                        <!-- AI Skor Dairesi -->
+                        <div style="flex-shrink:0; text-align:center;">
+                            <svg width="64" height="64" viewBox="0 0 64 64">
+                                <circle cx="32" cy="32" r="28" fill="none" stroke="#f1f5f9" stroke-width="6" />
+                                <circle cx="32" cy="32" r="28" fill="none"
+                                        stroke="@(score >= 70 ? "#10b981" : score >= 40 ? "#f59e0b" : "#ef4444")"
+                                        stroke-width="6"
+                                        stroke-linecap="round"
+                                        stroke-dasharray="176"
+                                        stroke-dashoffset="@dashOffset"
+                                        transform="rotate(-90 32 32)" />
+                                <text x="32" y="37" text-anchor="middle"
+                                      font-size="14" font-weight="700"
+                                      fill="@(score >= 70 ? "#10b981" : score >= 40 ? "#f59e0b" : "#ef4444")">
+                                    @score
+                                </text>
+                            </svg>
+                            <div style="font-size:0.68rem; font-weight:600; color:#94a3b8; margin-top:-2px;">AI SKORU</div>
+                        </div>
+                    </div>
+
+                    <!-- Uyum etiketi -->
+                    <div class="mb-3">
+                        <span style="font-size:0.72rem; font-weight:700; background:@scoreBg; color:@scoreColor; padding:3px 10px; border-radius:20px;">
+                            @if (score >= 70) { <text><i class="bi bi-check-circle-fill me-1"></i></text> }
+                            else if (score >= 40) { <text><i class="bi bi-dash-circle-fill me-1"></i></text> }
+                            else { <text><i class="bi bi-x-circle-fill me-1"></i></text> }
+                            @scoreLabel
+                        </span>
+                    </div>
+
+                    <!-- AI Feedback -->
+                    @if (!string.IsNullOrWhiteSpace(item.AI_Feedback))
+                    {
+                        <div style="background:#f8fafc; border-radius:10px; padding:12px 14px; border-left:3px solid @(score >= 70 ? "#10b981" : score >= 40 ? "#f59e0b" : "#ef4444");">
+                            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:5px;">
+                                <i class="bi bi-cpu me-1"></i>AI Değerlendirmesi
+                            </div>
+                            <p class="mb-0" style="font-size:0.82rem; color:#475569; line-height:1.55;">
+                                @(item.AI_Feedback.Length > 160 ? item.AI_Feedback.Substring(0, 160) + "…" : item.AI_Feedback)
+                            </p>
+                        </div>
+                    }
+
+                    <!-- Alt: Aday + Tarih -->
+                    <div class="d-flex align-items-center justify-content-between mt-3 pt-3" style="border-top:1px solid #f1f5f9;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:30px; height:30px; background:#eef2ff; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <i class="bi bi-person-fill" style="font-size:0.85rem; color:#6366f1;"></i>
+                            </div>
+                            <span style="font-size:0.82rem; font-weight:600; color:#334155;">
+                                @(item.Candidate?.FullName ?? item.Candidate?.AppUser?.UserName ?? "Aday")
+                            </span>
+                        </div>
+                        <span class="text-muted" style="font-size:0.75rem;">
+                            <i class="bi bi-calendar3 me-1"></i>@item.CreateDate.ToString("dd MMM yyyy")
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}
+

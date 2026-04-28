@@ -1,0 +1,234 @@
+@model List<ATS_AI.Models.Job>
+@{
+    ViewData["Title"] = "İş İlanları";
+    Layout = "~/Views/Shared/_CandidateLayout.cshtml";
+    var appliedJobIds = ViewBag.AppliedJobIds as HashSet<int> ?? new HashSet<int>();
+}
+
+<div class="page-header">
+    <h2>İş İlanları</h2>
+    <p class="text-muted mb-0" style="font-size:0.85rem;">Açık pozisyonları keşfet ve başvur</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success mb-3">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger mb-3">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="card p-5 text-center">
+        <i class="bi bi-briefcase" style="font-size:2.5rem; color:#cbd5e1;"></i>
+        <p class="text-muted mt-3 mb-0">Şu an açık iş ilanı bulunmuyor.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var job in Model)
+        {
+            var isApplied = appliedJobIds.Contains(job.Id);
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4 d-flex flex-column">
+                    <!-- Başlık -->
+                    <div class="d-flex align-items-start justify-content-between mb-2">
+                        <div>
+                            <h6 class="fw-bold mb-1" style="color:#1e293b; font-size:0.95rem;">@job.Title</h6>
+                            <span class="text-muted" style="font-size:0.8rem;">
+                                <i class="bi bi-building me-1"></i>
+                                @(job.Employer?.AppUser?.UserName ?? "Bilinmiyor")
+                            </span>
+                        </div>
+                        @if (isApplied)
+                        {
+                            <span class="badge" style="background:#ecfdf5; color:#065f46; font-size:0.7rem; padding:4px 10px; border-radius:20px; white-space:nowrap;">
+                                <i class="bi bi-check2 me-1"></i>Başvuruldu
+                            </span>
+                        }
+                    </div>
+
+                    <!-- Departman -->
+                    <div class="mb-2">
+                        <span style="font-size:0.78rem; background:#f1f5f9; color:#475569; padding:3px 10px; border-radius:20px;">
+                            <i class="bi bi-diagram-3 me-1"></i>@job.Department
+                        </span>
+                    </div>
+
+                    <!-- Açıklama -->
+                    @if (!string.IsNullOrWhiteSpace(job.Description))
+                    {
+                        <p class="text-muted mb-3" style="font-size:0.82rem; line-height:1.5; flex-grow:1;">
+                            @(job.Description.Length > 100 ? job.Description.Substring(0, 100) + "..." : job.Description)
+                        </p>
+                    }
+                    else
+                    {
+                        <div style="flex-grow:1;"></div>
+                    }
+
+                    <!-- Yetenekler -->
+                    @if (job.JobSkills.Any())
+                    {
+                        <div class="mb-3 d-flex flex-wrap gap-1">
+                            @foreach (var js in job.JobSkills.Take(4))
+                            {
+                                <span class="badge-skill">@js.Skill?.Name</span>
+                            }
+                            @if (job.JobSkills.Count > 4)
+                            {
+                                <span class="badge-skill">+@(job.JobSkills.Count - 4)</span>
+                            }
+                        </div>
+                    }
+
+                    <!-- Başvur Butonu -->
+                    @if (!isApplied)
+                    {
+                        <button type="button"
+                                class="btn btn-primary w-100"
+                                style="border-radius:9px; font-size:0.875rem;"
+                                data-bs-toggle="modal"
+                                data-bs-target="#applyModal"
+                                data-job-id="@job.Id"
+                                data-job-title="@job.Title">
+                            <i class="bi bi-send me-2"></i>Başvur
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn w-100 disabled" style="border-radius:9px; font-size:0.875rem; background:#ecfdf5; color:#065f46; border:none;">
+                            <i class="bi bi-check-circle me-2"></i>Başvuru Yapıldı
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- CV Yükleme Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="border-bottom:1px solid #f1f5f9;">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" id="applyModalLabel">Başvuru Yap</h5>
+                    <p class="text-muted mb-0 mt-1" id="applyModalJobTitle" style="font-size:0.82rem;"></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form id="applyForm" asp-controller="CandidateJobs" asp-action="Apply"
+                  method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="jobId" id="applyJobId" />
+
+                <div class="modal-body py-4">
+                    <label class="form-label fw-semibold" style="font-size:0.875rem; color:#1e293b;">
+                        CV Dosyanızı Yükleyin <span class="text-danger">*</span>
+                    </label>
+
+                    <!-- Dosya seçim alanı -->
+                    <div id="dropArea"
+                         style="border:2px dashed #cbd5e1; border-radius:12px; padding:32px 20px; text-align:center; cursor:pointer; transition:border-color 0.2s, background 0.2s;"
+                         onclick="document.getElementById('cvFileInput').click()"
+                         ondragover="event.preventDefault(); this.style.borderColor='#10b981'; this.style.background='#f0fdf4';"
+                         ondragleave="this.style.borderColor='#cbd5e1'; this.style.background='';"
+                         ondrop="handleDrop(event)">
+                        <i class="bi bi-file-earmark-arrow-up" style="font-size:2rem; color:#94a3b8;"></i>
+                        <p class="mb-1 mt-2 fw-semibold" style="font-size:0.875rem; color:#475569;">
+                            Dosyayı buraya sürükleyin veya seçin
+                        </p>
+                        <p class="mb-0" style="font-size:0.78rem; color:#94a3b8;">PDF, DOC, DOCX — Maks. 5 MB</p>
+                    </div>
+
+                    <!-- Seçilen dosya göstergesi -->
+                    <div id="fileInfo" class="mt-2 d-none">
+                        <div class="d-flex align-items-center gap-2 p-2" style="background:#f0fdf4; border-radius:8px;">
+                            <i class="bi bi-file-earmark-check" style="color:#10b981; font-size:1.1rem;"></i>
+                            <span id="fileName" style="font-size:0.82rem; color:#065f46; font-weight:600;"></span>
+                            <button type="button" class="btn-close btn-close-sm ms-auto" style="font-size:0.6rem;" onclick="clearFile()"></button>
+                        </div>
+                    </div>
+
+                    <input type="file" id="cvFileInput" name="cvfile"
+                           accept=".pdf,.doc,.docx" class="d-none"
+                           onchange="showFileInfo(this)" />
+                </div>
+
+                <div class="modal-footer" style="border-top:1px solid #f1f5f9;">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal" style="border-radius:9px; font-size:0.875rem;">
+                        Vazgeç
+                    </button>
+                    <button type="submit" id="submitBtn" class="btn btn-primary px-4" style="border-radius:9px; font-size:0.875rem;">
+                        <i class="bi bi-send me-2"></i>Başvuruyu Gönder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Modal açılırken jobId ve başlığı set et
+    document.getElementById('applyModal').addEventListener('show.bs.modal', function (e) {
+        var btn = e.relatedTarget;
+        document.getElementById('applyJobId').value = btn.getAttribute('data-job-id');
+        document.getElementById('applyModalJobTitle').textContent = btn.getAttribute('data-job-title');
+        clearFile();
+    });
+
+    function showFileInfo(input) {
+        if (input.files && input.files[0]) {
+            var file = input.files[0];
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileInfo').classList.remove('d-none');
+            document.getElementById('dropArea').style.borderColor = '#10b981';
+            document.getElementById('dropArea').style.background = '#f0fdf4';
+        }
+    }
+
+    function clearFile() {
+        document.getElementById('cvFileInput').value = '';
+        document.getElementById('fileInfo').classList.add('d-none');
+        document.getElementById('dropArea').style.borderColor = '#cbd5e1';
+        document.getElementById('dropArea').style.background = '';
+    }
+
+    function handleDrop(event) {
+        event.preventDefault();
+        document.getElementById('dropArea').style.borderColor = '#cbd5e1';
+        document.getElementById('dropArea').style.background = '';
+        var file = event.dataTransfer.files[0];
+        if (file) {
+            var input = document.getElementById('cvFileInput');
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            showFileInfo(input);
+        }
+    }
+
+    // Submit sırasında dosya kontrolü
+    document.getElementById('applyForm').addEventListener('submit', function (e) {
+        var input = document.getElementById('cvFileInput');
+        if (!input.files || input.files.length === 0) {
+            e.preventDefault();
+            document.getElementById('dropArea').style.borderColor = '#ef4444';
+            alert('Lütfen bir CV dosyası seçin.');
+            return;
+        }
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Gönderiliyor...';
+    });
+</script>
+}

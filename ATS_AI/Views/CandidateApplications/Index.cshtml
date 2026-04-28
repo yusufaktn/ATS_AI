@@ -1,0 +1,89 @@
+@model List<ATS_AI.Models.Application>
+@{
+    ViewData["Title"] = "Başvurularım";
+    Layout = "~/Views/Shared/_CandidateLayout.cshtml";
+}
+
+<div class="page-header">
+    <h2>Başvurularım</h2>
+    <p class="text-muted mb-0" style="font-size:0.85rem;">Gönderdiğin tüm başvuruları buradan takip edebilirsin</p>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card p-5 text-center">
+        <i class="bi bi-send" style="font-size:2.5rem; color:#cbd5e1;"></i>
+        <p class="text-muted mt-3 mb-1">Henüz başvuru yapmadınız.</p>
+        <a asp-controller="CandidateJobs" asp-action="Index" class="btn btn-primary px-4 mt-2" style="border-radius:9px; display:inline-block; width:auto;">
+            <i class="bi bi-search me-2"></i>İş İlanlarına Git
+        </a>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Pozisyon</th>
+                        <th>Şirket</th>
+                        <th>Departman</th>
+                        <th>Gerekli Yetenekler</th>
+                        <th>AI Skoru</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var app in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold" style="color:#1e293b;">@app.Jobs?.Title</span>
+                            </td>
+                            <td>
+                                <span class="text-muted">@(app.Jobs?.Employer?.AppUser?.UserName ?? "-")</span>
+                            </td>
+                            <td>
+                                <span style="font-size:0.8rem; background:#f1f5f9; color:#475569; padding:3px 9px; border-radius:20px;">
+                                    @app.Jobs?.Department
+                                </span>
+                            </td>
+                            <td>
+                                @if (app.Jobs?.JobSkills != null && app.Jobs.JobSkills.Any())
+                                {
+                                    @foreach (var js in app.Jobs.JobSkills.Take(3))
+                                    {
+                                        <span class="badge-skill me-1">@js.Skill?.Name</span>
+                                    }
+                                    @if (app.Jobs.JobSkills.Count > 3)
+                                    {
+                                        <span class="badge-skill">+@(app.Jobs.JobSkills.Count - 3)</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:0.8rem;">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (app.AI_Score > 0)
+                                {
+                                    var scoreColor = app.AI_Score >= 70 ? "#10b981" : app.AI_Score >= 40 ? "#f59e0b" : "#ef4444";
+                                    <span class="fw-bold" style="color:@scoreColor;">@app.AI_Score.ToString("F0")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:0.8rem;">Bekliyor</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="text-muted" style="font-size:0.82rem;">@app.CreateDate.ToString("dd MMM yyyy")</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

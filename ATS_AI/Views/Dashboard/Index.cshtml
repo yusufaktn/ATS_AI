@@ -1,0 +1,114 @@
+﻿
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_EmployerLayout.cshtml";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Dashboard</h2>
+        <p class="text-muted mb-0" style="font-size:0.85rem;">Hoş geldiniz, <strong>@User.Identity.Name</strong></p>
+    </div>
+    <a asp-controller="Jobs" asp-action="CreateJob" class="btn btn-primary px-4" style="border-radius:9px;">
+        <i class="bi bi-plus-lg me-2"></i>Yeni İlan
+    </a>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted mb-1" style="font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Aktif İlanlar</p>
+                    <h3 class="fw-bold mb-0 text-dark">@(ViewBag.ActiveJobs ?? 0)</h3>
+                </div>
+                <div style="width:44px; height:44px; background:#eef2ff; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                    <i class="bi bi-briefcase" style="color:#6366f1; font-size:1.1rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted mb-1" style="font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Toplam Başvuru</p>
+                    <h3 class="fw-bold mb-0 text-dark">@(ViewBag.TotalApplications ?? 0)</h3>
+                </div>
+                <div style="width:44px; height:44px; background:#f0fdf4; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                    <i class="bi bi-people" style="color:#10b981; font-size:1.1rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted mb-1" style="font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">AI Bekleyen</p>
+                    <h3 class="fw-bold mb-0 text-dark">0</h3>
+                </div>
+                <div style="width:44px; height:44px; background:#fffbeb; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                    <i class="bi bi-cpu" style="color:#f59e0b; font-size:1.1rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted mb-1" style="font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Onay Bekleyen</p>
+                    <h3 class="fw-bold mb-0 text-dark">0</h3>
+                </div>
+                <div style="width:44px; height:44px; background:#fdf4ff; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                    <i class="bi bi-hourglass-split" style="color:#a855f7; font-size:1.1rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı Erişim -->
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-4 h-100" style="border-left:3px solid #6366f1;">
+            <div class="mb-3">
+                <i class="bi bi-briefcase-fill" style="color:#6366f1; font-size:1.4rem;"></i>
+            </div>
+            <h6 class="fw-bold mb-1">İş İlanları</h6>
+            <p class="text-muted small mb-3">Aktif ilanlarınızı yönetin ve yeni ilan oluşturun.</p>
+            <div class="d-flex gap-2 mt-auto">
+                <a asp-controller="Jobs" asp-action="Index" class="btn btn-sm btn-light border">Listele</a>
+                <a asp-controller="Jobs" asp-action="CreateJob" class="btn btn-sm btn-primary">Yeni Ekle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100" style="border-left:3px solid #10b981;">
+            <div class="mb-3">
+                <i class="bi bi-tags-fill" style="color:#10b981; font-size:1.4rem;"></i>
+            </div>
+            <h6 class="fw-bold mb-1">Yetenek Kütüphanesi</h6>
+            <p class="text-muted small mb-3">İlanlarda kullanılacak yetenekleri tanımlayın.</p>
+            <div class="d-flex gap-2 mt-auto">
+                <a asp-controller="Skill" asp-action="Index" class="btn btn-sm btn-light border">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100" style="border-left:3px solid #f59e0b;">
+            <div class="mb-3">
+                <i class="bi bi-people-fill" style="color:#f59e0b; font-size:1.4rem;"></i>
+            </div>
+            <h6 class="fw-bold mb-1">Başvurular</h6>
+            <p class="text-muted small mb-3">Gelen başvuruları görüntüleyin ve AI analiziyle değerlendirin.</p>
+            <div class="d-flex gap-2 mt-auto">
+                <a asp-controller="Application" asp-action="Index" class="btn btn-sm btn-light border">Görüntüle</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+

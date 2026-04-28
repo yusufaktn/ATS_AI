@@ -1,0 +1,61 @@
+# =========================
+# BUILD OUTPUT
+# =========================
+bin/
+obj/
+out/
+
+# =========================
+# USER / IDE FILES
+# =========================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VSCode
+.idea/
+.vscode/
+
+# =========================
+# OS FILES
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# LOGS
+# =========================
+*.log
+logs/
+
+# =========================
+# ENV & SECRETS (KRİTİK)
+# =========================
+.env
+appsettings.Development.json
+secrets.json
+
+# =========================
+# NUGET
+# =========================
+packages/
+*.nupkg
+
+# =========================
+# TEST / COVERAGE
+# =========================
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# =========================
+# PUBLISH / DIST
+# =========================
+publish/
+wwwroot/uploads/
+
+
+

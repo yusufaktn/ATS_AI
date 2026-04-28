@@ -1,0 +1,254 @@
+﻿
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ATS AI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sidebar-bg: #16213e;
+            --sidebar-hover: rgba(99, 102, 241, 0.12);
+            --sidebar-active: rgba(99, 102, 241, 0.18);
+            --accent: #6366f1;
+            --accent-light: #eef2ff;
+            --body-bg: #f5f7fb;
+            --card-radius: 14px;
+            --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            background-color: var(--body-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 0.92rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            min-height: 100vh;
+            width: 240px;
+            background: var(--sidebar-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 8px 10px 20px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sidebar-brand h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+
+        .sidebar-brand span {
+            color: #818cf8;
+        }
+
+        .sidebar-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.28);
+            padding: 14px 10px 6px;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.58);
+            border-radius: 8px;
+            margin-bottom: 2px;
+            padding: 9px 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link i {
+            font-size: 1rem;
+            width: 18px;
+        }
+
+        .nav-link:hover {
+            color: rgba(255,255,255,0.9);
+            background: var(--sidebar-hover);
+        }
+
+        .nav-link.active {
+            color: #c7d2fe;
+            background: var(--sidebar-active);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            color: rgba(255,255,255,0.45);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.18s;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            color: #fca5a5;
+            background: rgba(239,68,68,0.1);
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: 240px;
+            padding: 28px 32px;
+            min-height: 100vh;
+        }
+
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-soft);
+            background: #fff;
+        }
+
+        /* Page header */
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .page-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* Alerts */
+        .alert {
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            border-left: 4px solid;
+        }
+
+        .alert-success { border-left-color: #10b981; background: #f0fdf4; color: #065f46; }
+        .alert-danger  { border-left-color: #ef4444; background: #fef2f2; color: #7f1d1d; }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+        .btn-primary:hover {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        /* Table */
+        .table thead th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            border-bottom: 1px solid #f1f5f9;
+            background: #f8fafc;
+        }
+
+        .table td {
+            vertical-align: middle;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        /* Modal */
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar d-none d-md-flex flex-column">
+        <div class="sidebar-brand">
+            <h5 class="mb-0">ATS <span>AI</span></h5>
+            <div style="font-size:0.7rem; color:rgba(255,255,255,0.3); margin-top:2px;">İşveren Paneli</div>
+        </div>
+
+        <div class="sidebar-label">Menü</div>
+
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
+                   asp-controller="Dashboard" asp-action="Index">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Jobs" ? "active" : "")"
+                   asp-controller="Jobs" asp-action="Index">
+                    <i class="bi bi-briefcase"></i> İlanlarım
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Skill" ? "active" : "")"
+                   asp-controller="Skill" asp-action="Index">
+                    <i class="bi bi-tags"></i> Yetenekler
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Application" ? "active" : "")"
+                   asp-controller="Application" asp-action="Index">
+                    <i class="bi bi-people"></i> Başvurular
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="logout-btn">
+                    <i class="bi bi-box-arrow-left"></i> Çıkış Yap
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
